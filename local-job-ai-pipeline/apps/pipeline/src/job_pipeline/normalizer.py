@@ -7,13 +7,13 @@ from pathlib import Path
 
 
 FIELD_ALIASES = {
-    "title": {"title", "job_title", "poste", "role", "position", "intitule"},
-    "company": {"company", "company_name", "entreprise", "employer", "societe"},
-    "location": {"location", "lieu", "city", "ville", "remote", "localisation"},
-    "url": {"url", "job_url", "link", "lien", "apply_link"},
-    "description": {"description", "job_description", "details", "summary", "annonce"},
-    "source": {"source", "site", "job_board", "platform"},
-    "date_found": {"date_found", "found_at", "date", "scraped_at", "publication_date"},
+    "title": ["title", "job_title", "poste", "role", "position", "intitule"],
+    "company": ["company", "company_name", "entreprise", "employer", "societe"],
+    "location": ["location", "lieu", "city", "ville", "remote", "localisation"],
+    "url": ["job_url", "url", "job_url_direct", "link", "lien", "apply_link"],
+    "description": ["description", "job_description", "details", "summary", "annonce"],
+    "source": ["site", "source", "job_board", "platform"],
+    "date_found": ["date_found", "date_posted", "found_at", "date", "scraped_at", "publication_date"],
 }
 
 
@@ -61,13 +61,40 @@ def _value(row: dict[str, str], mapping: dict[str, str], field: str, default: st
     return (row.get(source) or default).strip()
 
 
-def _jobspy_location(row: dict[str, str]) -> str:
-    parts = []
-    for key in ("city", "state", "country"):
-        value = row.get(key) or row.get(key.upper()) or ""
+def _row_value(row: dict[str, str], *keys: str) -> str:
+    for key in keys:
+        value = row.get(key) or row.get(key.upper()) or row.get(key.lower())
         if value and str(value).strip():
-            parts.append(str(value).strip())
-    return ", ".join(parts)
+            return str(value).strip()
+    return ""
+
+
+def _jobspy_location(row: dict[str, str]) -> str:
+    location = _row_value(row, "location")
+    if location:
+        return location
+    parts = [_row_value(row, key) for key in ("city", "state", "country")]
+    return ", ".join(part for part in parts if part)
+
+
+def _description_fallback(row: dict[str, str], *, title: str, company: str, location: str) -> str:
+    parts = []
+    for key in (
+        "skills",
+        "job_type",
+        "job_level",
+        "job_function",
+        "company_industry",
+        "company_description",
+        "experience_range",
+    ):
+        value = _row_value(row, key)
+        if value:
+            parts.append(f"{key}: {value}")
+    if parts:
+        return "\n".join(parts)
+    location_text = f" a {location}" if location else ""
+    return f"Offre sans description detaillee: {title} chez {company}{location_text}."
 
 
 def normalize_csv(csv_path: Path) -> list[NormalizedJob]:
@@ -77,7 +104,7 @@ def normalize_csv(csv_path: Path) -> list[NormalizedJob]:
         reader = csv.DictReader(handle)
         headers = reader.fieldnames or []
         mapping = _build_header_map(headers)
-        required = {"title", "company", "description"}
+        required = {"title", "company"}
         missing = sorted(required - set(mapping))
         if missing:
             raise ValueError(f"CSV is missing required fields or aliases: {', '.join(missing)}")
@@ -86,14 +113,20 @@ def normalize_csv(csv_path: Path) -> list[NormalizedJob]:
         for row in reader:
             title = _value(row, mapping, "title")
             company = _value(row, mapping, "company")
-            description = _value(row, mapping, "description")
-            if not title or not company or not description:
+            if not title or not company:
                 continue
+            location = _value(row, mapping, "location") or _jobspy_location(row)
+            description = _value(row, mapping, "description") or _description_fallback(
+                row,
+                title=title,
+                company=company,
+                location=location,
+            )
             jobs.append(
                 NormalizedJob(
                     title=title,
                     company=company,
-                    location=_value(row, mapping, "location") or _jobspy_location(row),
+                    location=location,
                     url=_value(row, mapping, "url"),
                     description=description,
                     source=_value(row, mapping, "source", "csv"),

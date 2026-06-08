@@ -160,6 +160,21 @@ def list_jobs(db_path: Path) -> list[sqlite3.Row]:
         return conn.execute("SELECT * FROM jobs ORDER BY id").fetchall()
 
 
+def get_job(db_path: Path, job_id: int) -> sqlite3.Row | None:
+    init_db(db_path)
+    with connect(db_path) as conn:
+        return conn.execute("SELECT * FROM jobs WHERE id = ?", (job_id,)).fetchone()
+
+
+def job_counts(db_path: Path) -> dict[str, int]:
+    init_db(db_path)
+    with connect(db_path) as conn:
+        total = conn.execute("SELECT COUNT(*) AS count FROM jobs").fetchone()["count"]
+        analyzed = conn.execute("SELECT COUNT(*) AS count FROM jobs WHERE analysis_json IS NOT NULL").fetchone()["count"]
+        new = conn.execute("SELECT COUNT(*) AS count FROM jobs WHERE status = 'new'").fetchone()["count"]
+    return {"total": int(total), "analyzed": int(analyzed), "new": int(new)}
+
+
 def get_jobs_to_score(db_path: Path, include_scored: bool = False) -> list[sqlite3.Row]:
     init_db(db_path)
     where = "status != 'archived'"

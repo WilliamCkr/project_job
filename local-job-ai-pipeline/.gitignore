@@ -8,10 +8,12 @@ __pycache__/
 **/.pytest_cache/
 .mypy_cache/
 .ruff_cache/
+streamlit-ui*.log
 
 # Local data and generated outputs
 data/inbox/resume.md
 data/inbox/jobs.csv
+data/inbox/jobs_fetched.csv
 data/normalized/*
 data/outputs/*
 data/sqlite/*

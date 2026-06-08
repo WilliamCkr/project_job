@@ -1,6 +1,6 @@
 from pathlib import Path
 
-from job_pipeline.db import list_jobs, update_job_analysis, update_job_status, upsert_job
+from job_pipeline.db import get_job, job_counts, list_jobs, update_job_analysis, update_job_status, upsert_job
 from job_pipeline.normalizer import NormalizedJob
 
 
@@ -45,3 +45,5 @@ def test_update_job_status_and_analysis(tmp_path: Path) -> None:
     assert row["score"] == 77
     assert row["status"] == "selected"
     assert row["analysis_json"]
+    assert get_job(db_path, job_id)["title"] == "Data Engineer"
+    assert job_counts(db_path)["analyzed"] == 1

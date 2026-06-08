@@ -99,6 +99,40 @@ python -m job_pipeline.cli run-all --input data/inbox/jobs_fetched.csv
 
 Si JobSpy n'est pas installe ou echoue, utilisez le CSV manuel. Aucun identifiant, cookie ou token n'est requis.
 
+## Interface locale
+
+Une premiere interface Streamlit est disponible pour utiliser le pipeline sans terminal.
+
+Installation:
+
+```bash
+python -m pip install -e "./apps/pipeline[dev,jobspy,ui]"
+```
+
+Lancement:
+
+```bash
+streamlit run apps/ui/app.py
+```
+
+Ou:
+
+```bash
+scripts/run_ui.sh
+```
+
+Workflow utilisateur non technique:
+
+1. Ouvrir la page `CV` et coller le CV dans `data/inbox/resume.md`.
+2. Ouvrir `Recherche d'offres`, garder `linkedin` comme site par defaut, puis lancer la recherche.
+3. Verifier l'apercu du CSV recupere.
+4. Importer un CSV manuel si besoin dans `Import CSV`.
+5. Aller dans `Scoring / generation` pour analyser les nouvelles offres et generer les sorties.
+6. Lire les resultats dans `Detail d'une offre`.
+7. Changer les statuts dans `Offres`.
+
+Le CV n'est jamais envoye ailleurs par l'interface. Les seules communications reseau prevues sont Ollama local et, si utilise, JobSpy vers les sites d'offres.
+
 ## Commandes CLI
 
 ```bash

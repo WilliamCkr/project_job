@@ -61,6 +61,15 @@ def _value(row: dict[str, str], mapping: dict[str, str], field: str, default: st
     return (row.get(source) or default).strip()
 
 
+def _jobspy_location(row: dict[str, str]) -> str:
+    parts = []
+    for key in ("city", "state", "country"):
+        value = row.get(key) or row.get(key.upper()) or ""
+        if value and str(value).strip():
+            parts.append(str(value).strip())
+    return ", ".join(parts)
+
+
 def normalize_csv(csv_path: Path) -> list[NormalizedJob]:
     if not csv_path.exists():
         raise FileNotFoundError(f"CSV not found: {csv_path}")
@@ -84,7 +93,7 @@ def normalize_csv(csv_path: Path) -> list[NormalizedJob]:
                 NormalizedJob(
                     title=title,
                     company=company,
-                    location=_value(row, mapping, "location"),
+                    location=_value(row, mapping, "location") or _jobspy_location(row),
                     url=_value(row, mapping, "url"),
                     description=description,
                     source=_value(row, mapping, "source", "csv"),

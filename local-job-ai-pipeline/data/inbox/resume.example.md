@@ -2,17 +2,17 @@
 
 ## Profil
 
-Data analyst / data engineer orienté produit, avec expérience Python, SQL, automatisation de reporting et qualité de données.
+Data analyst / data engineer oriente produit, avec experience Python, SQL, automatisation de reporting et qualite de donnees.
 
-## Compétences
+## Competences
 
 - Python, pandas, APIs REST
-- SQL, modélisation de données, dashboards
+- SQL, modelisation de donnees, dashboards
 - Docker, Git, Linux
-- Analyse métier, communication avec équipes produit
+- Analyse metier, communication avec equipes produit
 
-## Expériences
+## Experiences
 
-- Construction de pipelines de données pour consolider des sources CSV et API.
-- Création de tableaux de bord pour suivre des indicateurs opérationnels.
-- Automatisation de contrôles qualité et documentation des traitements.
+- Construction de pipelines de donnees pour consolider des sources CSV et API.
+- Creation de tableaux de bord pour suivre des indicateurs operationnels.
+- Automatisation de controles qualite et documentation des traitements.

@@ -17,13 +17,16 @@ class OllamaClient:
     settings: Settings
     timeout_seconds: int = 120
 
-    def generate(self, prompt: str) -> str:
+    def generate(self, prompt: str, *, format_json: bool = False) -> str:
         url = self.settings.ollama_base_url.rstrip("/") + "/api/generate"
-        payload = {
+        payload: dict[str, object] = {
             "model": self.settings.ollama_model,
             "prompt": prompt,
             "stream": False,
+            "options": {"temperature": 0.2},
         }
+        if format_json:
+            payload["format"] = "json"
         request = urllib.request.Request(
             url,
             data=json.dumps(payload).encode("utf-8"),
@@ -37,19 +40,19 @@ class OllamaClient:
             detail = exc.read().decode("utf-8", errors="replace")
             if exc.code == 404:
                 raise OllamaError(
-                    f"Le modèle Ollama '{self.settings.ollama_model}' est introuvable. "
+                    f"Le modele Ollama '{self.settings.ollama_model}' est introuvable. "
                     f"Lancez: ollama pull {self.settings.ollama_model}"
                 ) from exc
-            raise OllamaError(f"Ollama a répondu avec HTTP {exc.code}: {detail}") from exc
+            raise OllamaError(f"Ollama a repondu avec HTTP {exc.code}: {detail}") from exc
         except (urllib.error.URLError, TimeoutError) as exc:
             raise OllamaError(
-                "Ollama ne répond pas. Vérifiez qu'il est lancé et accessible via "
+                "Ollama ne repond pas. Verifiez qu'il est lance et accessible via "
                 f"{self.settings.ollama_base_url}."
             ) from exc
         except json.JSONDecodeError as exc:
-            raise OllamaError("Réponse Ollama illisible: JSON invalide.") from exc
+            raise OllamaError("Reponse Ollama illisible: JSON invalide.") from exc
 
         text = body.get("response")
         if not isinstance(text, str) or not text.strip():
-            raise OllamaError("Réponse Ollama vide ou inattendue.")
+            raise OllamaError("Reponse Ollama vide ou inattendue.")
         return text.strip()

@@ -4,4 +4,4 @@ set -euo pipefail
 ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "${ROOT_DIR}/apps/pipeline"
 
-python -m job_pipeline.cli run-all
+python -m job_pipeline.cli run-all "$@"

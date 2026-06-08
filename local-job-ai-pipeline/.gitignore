@@ -2,8 +2,10 @@
 .venv/
 venv/
 __pycache__/
+**/__pycache__/
 *.py[cod]
 .pytest_cache/
+**/.pytest_cache/
 .mypy_cache/
 .ruff_cache/
 
@@ -13,6 +15,7 @@ data/inbox/jobs.csv
 data/normalized/*
 data/outputs/*
 data/sqlite/*
+data/sqlite/*.db
 !data/normalized/.gitkeep
 !data/outputs/.gitkeep
 !data/sqlite/.gitkeep

@@ -1,2 +1,0 @@
-[console_scripts]
-job-pipeline = job_pipeline.cli:main

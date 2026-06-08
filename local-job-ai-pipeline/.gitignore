@@ -14,6 +14,7 @@ streamlit-ui*.log
 data/inbox/resume.md
 data/inbox/jobs.csv
 data/inbox/jobs_fetched.csv
+data/inbox/profile.json
 data/normalized/*
 data/outputs/*
 data/sqlite/*
@@ -34,3 +35,6 @@ Thumbs.db
 
 # Python build metadata
 *.egg-info/
+
+# Local private UI state
+data/inbox/ui_state.json

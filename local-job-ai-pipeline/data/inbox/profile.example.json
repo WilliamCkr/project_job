@@ -1,0 +1,20 @@
+{
+  "first_name": "Camille",
+  "target_role": "Data analyst",
+  "target_location": "Paris",
+  "job_types": ["CDI", "temps plein"],
+  "business_keywords": ["CRM", "reporting", "analyse produit"],
+  "experience_level": "junior",
+  "main_skills": ["SQL", "Python", "Power BI"],
+  "target_sectors": ["SaaS", "retail", "data"],
+  "avoid_sectors": ["crypto"],
+  "constraints": {
+    "remote": true,
+    "hybrid": true,
+    "full_time": true,
+    "alternance": false,
+    "internship": false,
+    "cdi": true,
+    "cdd": false
+  }
+}

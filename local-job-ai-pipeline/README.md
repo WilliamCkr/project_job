@@ -102,6 +102,10 @@ Si JobSpy n'est pas installe ou echoue, utilisez le CSV manuel. Aucun identifian
 ## Interface locale
 
 Une premiere interface Streamlit est disponible pour utiliser le pipeline sans terminal.
+Elle propose deux modes:
+
+- `Mode simple`, par defaut, pour une utilisatrice non technique.
+- `Mode avance`, qui conserve les pages existantes et les commandes plus directes.
 
 Installation:
 
@@ -123,13 +127,14 @@ scripts/run_ui.sh
 
 Workflow utilisateur non technique:
 
-1. Ouvrir la page `CV` et coller le CV dans `data/inbox/resume.md`.
-2. Ouvrir `Recherche d'offres`, garder `linkedin` comme site par defaut, puis lancer la recherche.
-3. Verifier l'apercu du CSV recupere.
-4. Importer un CSV manuel si besoin dans `Import CSV`.
-5. Aller dans `Scoring / generation` pour analyser les nouvelles offres et generer les sorties.
-6. Lire les resultats dans `Detail d'une offre`.
-7. Changer les statuts dans `Offres`.
+1. `Profil / CV`: renseigner le profil et coller le CV. Le profil est stocke dans `data/inbox/profile.json`, le CV dans `data/inbox/resume.md`.
+2. `1. Recuperer des offres`: chercher des offres, LinkedIn par defaut, puis importer dans l'historique local.
+3. `2. Analyser les offres`: analyser seulement les nouvelles offres par defaut. Les offres deja analysees ne sont pas relancees sans action explicite.
+4. `3. Consulter les offres`: filtrer, mettre en favori, retenir, rejeter ou archiver.
+5. `4. Preparer une reponse`: generer une lettre et des conseils uniquement pour une offre choisie, seulement apres clic utilisateur.
+6. `Nettoyage`: supprimer les fichiers generes des offres rejetees/archivees sans supprimer l'historique SQLite.
+
+Rien n'est postule automatiquement. Une reponse a une offre n'est jamais generee pendant le scoring; elle est creee uniquement via le bouton `Generer la reponse a cette offre`.
 
 Le CV n'est jamais envoye ailleurs par l'interface. Les seules communications reseau prevues sont Ollama local et, si utilise, JobSpy vers les sites d'offres.
 

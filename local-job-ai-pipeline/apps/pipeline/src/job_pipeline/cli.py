@@ -20,6 +20,7 @@ from .db import (
 from .jobspy_adapter import JobSpyUnavailable, fetch_jobs_to_csv
 from .llm_ollama import OllamaClient
 from .normalizer import normalize_csv
+from .profile import get_profile, profile_to_resume_context
 from .resume_advice import generate_resume_advice
 from .scorer import analysis_to_markdown, score_job
 
@@ -102,6 +103,9 @@ def cmd_list_jobs(settings: Settings) -> None:
 
 def cmd_score(settings: Settings, include_scored: bool = False) -> None:
     resume_text = read_resume()
+    profile_context = profile_to_resume_context(get_profile())
+    if profile_context.strip():
+        resume_text = f"{profile_context}\n\n# CV\n{resume_text}"
     client = get_client(settings)
     jobs = get_jobs_to_score(settings.db_path, include_scored=include_scored)
     if not jobs:

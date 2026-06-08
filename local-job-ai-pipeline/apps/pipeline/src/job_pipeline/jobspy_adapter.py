@@ -27,8 +27,12 @@ def fetch_jobs_to_csv(
     results: int,
     country: str,
     hours_old: int | None,
-    site: Sequence[str] | None,
+    site,
     output_csv: Path,
+    linkedin_fetch_description: bool = False,
+    job_type: str | None = None,
+    is_remote: bool | None = None,
+    google_search_term: str | None = None,
 ) -> Path:
     try:
         from jobspy import scrape_jobs
@@ -39,18 +43,31 @@ def fetch_jobs_to_csv(
         ) from exc
 
     output_csv.parent.mkdir(parents=True, exist_ok=True)
-    jobs = scrape_jobs(
-        site_name=_normalize_sites(site),
-        search_term=query,
-        location=location,
-        results_wanted=results,
-        hours_old=hours_old,
-        country_indeed=country,
-        description_format="markdown",
-        verbose=1,
-    )
+
+    scrape_kwargs = {
+        "site_name": _normalize_sites(site),
+        "search_term": query,
+        "location": location,
+        "results_wanted": results,
+        "hours_old": hours_old,
+        "country_indeed": country,
+        "description_format": "markdown",
+        "verbose": 1,
+    }
+
+    if linkedin_fetch_description:
+        scrape_kwargs["linkedin_fetch_description"] = True
+    if job_type:
+        scrape_kwargs["job_type"] = job_type
+    if is_remote is not None:
+        scrape_kwargs["is_remote"] = is_remote
+    if google_search_term:
+        scrape_kwargs["google_search_term"] = google_search_term
+
+    jobs = scrape_jobs(**scrape_kwargs)
     jobs.to_csv(output_csv, quoting=csv.QUOTE_NONNUMERIC, escapechar="\\", index=False)
     return output_csv
+
 
 
 def describe_jobspy_integration(output_csv: Path) -> str:

@@ -1,34 +1,31 @@
 #!/usr/bin/env bash
-set -u
+set -euo pipefail
 
-BASE_URL="${OLLAMA_BASE_URL:-http://localhost:11434}"
+OLLAMA_BASE_URL="${OLLAMA_BASE_URL:-http://localhost:11434}"
 
-echo "Vérification Ollama sur ${BASE_URL}"
+echo "Verification Ollama sur ${OLLAMA_BASE_URL}"
 
-if ! command -v curl >/dev/null 2>&1; then
-  echo "Erreur: curl est requis pour ce script."
-  exit 1
-fi
-
-if ! curl -fsS "${BASE_URL}/api/tags" >/tmp/ollama-tags.json; then
-  echo "Erreur: Ollama ne répond pas sur ${BASE_URL}."
-  echo "Démarrez Ollama, puis vérifiez: ollama list"
-  exit 1
-fi
-
-echo "Ollama répond. Modèles disponibles:"
-if command -v python >/dev/null 2>&1; then
-  python - <<'PY'
+python - "$OLLAMA_BASE_URL" <<'PY'
 import json
-from pathlib import Path
+import sys
+import urllib.request
 
-data = json.loads(Path("/tmp/ollama-tags.json").read_text(encoding="utf-8"))
+base_url = sys.argv[1].rstrip("/")
+
+try:
+    with urllib.request.urlopen(base_url + "/api/tags", timeout=5) as response:
+        data = json.loads(response.read().decode("utf-8"))
+except Exception as exc:
+    print(f"Ollama ne repond pas: {exc}")
+    print("Verifiez que Ollama est lance.")
+    sys.exit(1)
+
+print("Ollama repond. Modeles disponibles:")
+
 models = data.get("models", [])
 if not models:
-    print("- aucun modèle détecté")
-for model in models:
-    print(f"- {model.get('name', 'modèle sans nom')}")
+    print("- aucun modele installe")
+else:
+    for model in models:
+        print(f"- {model.get('name', 'modele inconnu')}")
 PY
-else
-  cat /tmp/ollama-tags.json
-fi

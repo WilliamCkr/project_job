@@ -26,3 +26,6 @@ external/*
 Thumbs.db
 .idea/
 .vscode/
+
+# Python build metadata
+*.egg-info/

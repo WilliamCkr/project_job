@@ -1,0 +1,3 @@
+title,company,location,url,description,source,date_found
+Data Analyst,Acme Data,Paris hybride,https://example.com/jobs/data-analyst,"Nous cherchons une personne avec Python, SQL, dashboards, sens produit et capacité à documenter les analyses.",example,2026-06-08
+Data Engineer,Northwind AI,Lyon remote,https://example.com/jobs/data-engineer,"Mission autour de pipelines Python, APIs, Docker, qualité de données et collaboration avec les équipes produit.",example,2026-06-08

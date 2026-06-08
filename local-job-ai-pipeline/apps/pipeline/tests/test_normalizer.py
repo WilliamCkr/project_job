@@ -1,0 +1,20 @@
+from pathlib import Path
+
+from job_pipeline.normalizer import normalize_csv
+
+
+def test_normalize_csv_with_aliases(tmp_path: Path) -> None:
+    csv_path = tmp_path / "jobs.csv"
+    csv_path.write_text(
+        "poste,entreprise,ville,lien,annonce,site\n"
+        "Data Analyst,Acme,Paris,https://example.com,Analyse SQL et Python,manual\n",
+        encoding="utf-8",
+    )
+
+    jobs = normalize_csv(csv_path)
+
+    assert len(jobs) == 1
+    assert jobs[0].title == "Data Analyst"
+    assert jobs[0].company == "Acme"
+    assert jobs[0].location == "Paris"
+    assert jobs[0].source == "manual"

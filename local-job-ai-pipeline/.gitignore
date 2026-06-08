@@ -1,0 +1,28 @@
+.env
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Local data and generated outputs
+data/inbox/resume.md
+data/inbox/jobs.csv
+data/normalized/*
+data/outputs/*
+data/sqlite/*
+!data/normalized/.gitkeep
+!data/outputs/.gitkeep
+!data/sqlite/.gitkeep
+
+# External repositories are cloned locally and audited, not vendored.
+external/*
+!external/.gitkeep
+
+# OS/editor noise
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
